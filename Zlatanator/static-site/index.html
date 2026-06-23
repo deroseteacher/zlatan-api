@@ -1,0 +1,1743 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Transform ordinary text into absurdly confident football-legend speech."
+    />
+    <title>Zlatanator</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #090909;
+        --panel: #151515;
+        --panel-2: #202020;
+        --text: #fff8e7;
+        --muted: #beb39c;
+        --gold: #e8bd4a;
+        --gold-soft: rgba(232, 189, 74, 0.16);
+        --green: #174d3d;
+        --danger: #ff6464;
+        --border: rgba(248, 232, 183, 0.16);
+        --shadow: 0 24px 70px rgba(0, 0, 0, 0.42);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          linear-gradient(180deg, rgba(232, 189, 74, 0.12), transparent 420px),
+          radial-gradient(circle at 50% -20%, rgba(23, 77, 61, 0.38), transparent 520px),
+          var(--bg);
+        color: var(--text);
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+      }
+
+      button,
+      textarea,
+      select {
+        font: inherit;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      .shell {
+        width: min(100%, 1120px);
+        margin: 0 auto;
+        padding: 20px 16px 36px;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid rgba(232, 189, 74, 0.36);
+        border-radius: 8px;
+        padding: 6px 10px;
+        background: var(--gold-soft);
+        color: #f7d981;
+        font-size: 12px;
+        font-weight: 900;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 12px 0 0;
+        font-size: clamp(42px, 12vw, 80px);
+        line-height: 0.92;
+        letter-spacing: 0;
+      }
+
+      .mark {
+        display: grid;
+        place-items: center;
+        width: 52px;
+        height: 52px;
+        flex: 0 0 auto;
+        border: 1px solid rgba(232, 189, 74, 0.42);
+        border-radius: 8px;
+        background: var(--gold-soft);
+        color: var(--gold);
+        font-size: 26px;
+      }
+
+      .intro {
+        max-width: 720px;
+        margin: 16px 0 0;
+        color: var(--muted);
+        font-size: 18px;
+        font-weight: 750;
+        line-height: 1.45;
+      }
+
+      .layout {
+        display: grid;
+        gap: 24px;
+        margin-top: 24px;
+      }
+
+      .controls {
+        display: grid;
+        gap: 12px;
+        margin-top: 18px;
+      }
+
+      select,
+      .toggle,
+      .btn {
+        min-height: 48px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+      }
+
+      select {
+        width: 100%;
+        padding: 0 14px;
+        appearance: none;
+        background: var(--panel-2);
+        color: var(--text);
+        font-weight: 800;
+      }
+
+      .toggle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 0 14px;
+        background: var(--panel-2);
+        color: var(--text);
+        font-weight: 900;
+      }
+
+      .toggle-dot {
+        position: relative;
+        width: 46px;
+        height: 26px;
+        border-radius: 999px;
+        background: var(--gold);
+      }
+
+      .toggle-dot::after {
+        content: "";
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        width: 16px;
+        height: 16px;
+        border-radius: 999px;
+        background: #090909;
+        transition: transform 160ms ease;
+      }
+
+      .toggle[aria-pressed="false"] .toggle-dot {
+        background: #555;
+      }
+
+      .toggle[aria-pressed="false"] .toggle-dot::after {
+        transform: translateX(-20px);
+        background: #bdbdbd;
+      }
+
+      .templates {
+        margin-top: 24px;
+      }
+
+      .section-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 0 0 12px;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 900;
+        text-transform: uppercase;
+      }
+
+      .template-row {
+        display: flex;
+        gap: 12px;
+        overflow-x: auto;
+        margin: 0 -16px;
+        padding: 0 16px 8px;
+        scroll-snap-type: x mandatory;
+      }
+
+      .template-card {
+        min-width: 260px;
+        min-height: 124px;
+        padding: 16px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: rgba(21, 21, 21, 0.84);
+        color: var(--text);
+        text-align: left;
+        scroll-snap-align: start;
+        transition: transform 160ms ease, border-color 160ms ease;
+      }
+
+      .template-card:hover {
+        transform: translateY(-2px);
+        border-color: rgba(232, 189, 74, 0.55);
+      }
+
+      .template-card strong {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 16px;
+      }
+
+      .template-card span {
+        color: var(--muted);
+        line-height: 1.45;
+      }
+
+      .panel {
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: rgba(21, 21, 21, 0.9);
+        box-shadow: var(--shadow);
+      }
+
+      .panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 16px 16px 8px;
+      }
+
+      .panel-title {
+        margin: 0;
+        font-size: 18px;
+      }
+
+      .counter {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 900;
+      }
+
+      .panel-body {
+        padding: 12px 16px 16px;
+      }
+
+      textarea {
+        width: 100%;
+        min-height: 240px;
+        resize: vertical;
+        border: 1px solid rgba(248, 232, 183, 0.2);
+        border-radius: 8px;
+        padding: 16px;
+        background: rgba(0, 0, 0, 0.46);
+        color: var(--text);
+        font-size: 16px;
+        line-height: 1.65;
+        outline: none;
+      }
+
+      textarea:focus {
+        border-color: var(--gold);
+        box-shadow: 0 0 0 3px rgba(232, 189, 74, 0.16);
+      }
+
+      .button-grid {
+        display: grid;
+        gap: 12px;
+        margin-top: 14px;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        padding: 0 18px;
+        color: var(--text);
+        background: var(--panel-2);
+        border-color: var(--border);
+        font-weight: 950;
+        transition: transform 160ms ease, background 160ms ease, opacity 160ms ease;
+      }
+
+      .btn:hover {
+        transform: translateY(-1px);
+        background: #272727;
+      }
+
+      .btn:disabled {
+        cursor: not-allowed;
+        opacity: 0.48;
+        transform: none;
+      }
+
+      .btn-primary {
+        background: var(--gold);
+        color: #080808;
+        border-color: var(--gold);
+      }
+
+      .btn-primary:hover {
+        background: #f7d981;
+      }
+
+      .status {
+        min-height: 22px;
+        margin: 12px 0 0;
+        color: #f7d981;
+        font-size: 14px;
+        font-weight: 800;
+      }
+
+      .status.error {
+        color: var(--danger);
+      }
+
+      .output-box {
+        min-height: 300px;
+        display: flex;
+        align-items: center;
+        border: 1px solid rgba(232, 189, 74, 0.32);
+        border-radius: 8px;
+        padding: 22px;
+        background: rgba(0, 0, 0, 0.52);
+      }
+
+      .output-text {
+        margin: 0;
+        white-space: pre-wrap;
+        font-size: clamp(25px, 7vw, 38px);
+        font-weight: 950;
+        line-height: 1.06;
+      }
+
+      .empty {
+        width: 100%;
+        color: var(--muted);
+        text-align: center;
+        font-size: 14px;
+        font-weight: 800;
+        line-height: 1.5;
+      }
+
+      .formats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        margin-top: 14px;
+      }
+
+      .format {
+        min-height: 40px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--panel-2);
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 900;
+      }
+
+      .format.active {
+        border-color: var(--gold);
+        background: var(--gold);
+        color: #090909;
+      }
+
+      .actions {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        margin-top: 14px;
+      }
+
+      .fine-print {
+        margin: 16px 0 0;
+        color: rgba(190, 179, 156, 0.78);
+        font-size: 12px;
+        line-height: 1.55;
+      }
+
+      @media (min-width: 720px) {
+        .controls {
+          grid-template-columns: 1fr auto;
+        }
+
+        .button-grid {
+          grid-template-columns: 1fr auto;
+        }
+      }
+
+      @media (min-width: 980px) {
+        .layout {
+          grid-template-columns: minmax(0, 1fr) 440px;
+          align-items: start;
+        }
+
+        .output-panel {
+          position: sticky;
+          top: 20px;
+        }
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 0.5;
+        }
+
+        50% {
+          opacity: 1;
+        }
+      }
+
+      .loading {
+        animation: pulse 900ms ease-in-out infinite;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div>
+          <span class="badge" data-i18n="badge">World Cup-ready AI</span>
+          <h1>Zlatanator</h1>
+        </div>
+        <div class="mark" aria-hidden="true">⚽</div>
+      </header>
+
+      <p class="intro" data-i18n="intro">
+        Paste ordinary text. Receive unreasonable confidence. Screenshot immediately.
+      </p>
+
+      <section class="layout">
+        <div>
+          <div class="controls">
+            <select id="language" aria-label="Output language"></select>
+            <button id="worldCupMode" class="toggle" type="button" aria-pressed="true">
+              <span class="toggle-dot" aria-hidden="true"></span>
+              <span data-i18n="worldCupMode">World Cup Mode</span>
+            </button>
+          </div>
+
+          <section class="templates" aria-label="Preset templates">
+            <div class="section-title">
+              <span data-i18n="templatesLabel">Templates</span>
+              <span>✦</span>
+            </div>
+            <div id="templates" class="template-row"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title" data-i18n="ordinaryText">Ordinary Text</h2>
+              <span id="counter" class="counter">0/6000</span>
+            </div>
+            <div class="panel-body">
+              <textarea
+                id="input"
+                maxlength="6000"
+                placeholder="Enter ordinary text here..."
+              ></textarea>
+              <div class="button-grid">
+                <button id="translate" class="btn btn-primary" type="button">
+                  <span aria-hidden="true">✨</span>
+                  <span data-i18n="translateButton">Translate to Zlatan</span>
+                </button>
+                <button id="challenge" class="btn" type="button">
+                  <span aria-hidden="true">↯</span>
+                  <span data-i18n="challengeButton">Challenge</span>
+                </button>
+              </div>
+              <p id="status" class="status" aria-live="polite"></p>
+            </div>
+          </section>
+        </div>
+
+        <aside class="panel output-panel">
+          <div class="panel-head">
+            <h2 class="panel-title" data-i18n="legendaryOutput">Legendary Output</h2>
+            <span class="badge" data-i18n="shareCard">Share Card</span>
+          </div>
+          <div class="panel-body">
+            <div class="output-box">
+              <p id="output" class="output-text empty">
+                Greatness will appear here when the translation is complete.
+              </p>
+            </div>
+
+            <div id="formats" class="formats" aria-label="Share image format"></div>
+
+            <div class="actions">
+              <button id="copy" class="btn" type="button" disabled>
+                <span aria-hidden="true">⧉</span>
+                <span data-i18n="copyButton">Copy</span>
+              </button>
+              <button id="share" class="btn" type="button" disabled>
+                <span aria-hidden="true">↗</span>
+                <span data-i18n="shareButton">Share</span>
+              </button>
+              <button id="download" class="btn" type="button" disabled>
+                <span aria-hidden="true">⇩</span>
+                <span data-i18n="imageButton">Image</span>
+              </button>
+              <button id="another" class="btn" type="button" disabled>
+                <span aria-hidden="true">⟳</span>
+                <span data-i18n="anotherButton">Another</span>
+              </button>
+            </div>
+
+            <p class="fine-print" data-i18n="finePrint">
+              Static mode uses an in-browser humor engine. For true AI output, connect the
+              optional API endpoint in the script config to a serverless function.
+            </p>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <script>
+      const CONFIG = {
+        maxChars: 6000,
+        translateApiEndpoint: ""
+      };
+
+      const languages = [
+        ["en", "English", "English"],
+        ["es", "Spanish", "Español"],
+        ["fr", "French", "Français"],
+        ["de", "German", "Deutsch"],
+        ["pt", "Portuguese", "Português"],
+        ["it", "Italian", "Italiano"],
+        ["nl", "Dutch", "Nederlands"],
+        ["sv", "Swedish", "Svenska"],
+        ["no", "Norwegian", "Norsk"],
+        ["da", "Danish", "Dansk"],
+        ["ar", "Arabic", "العربية"],
+        ["hi", "Hindi", "हिन्दी"],
+        ["ur", "Urdu", "اردو"],
+        ["bn", "Bengali", "বাংলা"],
+        ["tr", "Turkish", "Türkçe"],
+        ["ru", "Russian", "Русский"],
+        ["uk", "Ukrainian", "Українська"],
+        ["pl", "Polish", "Polski"],
+        ["ja", "Japanese", "日本語"],
+        ["ko", "Korean", "한국어"],
+        ["zh-CN", "Chinese Simplified", "简体中文"],
+        ["zh-TW", "Chinese Traditional", "繁體中文"],
+        ["id", "Indonesian", "Bahasa Indonesia"],
+        ["vi", "Vietnamese", "Tiếng Việt"],
+        ["th", "Thai", "ไทย"]
+      ];
+
+      const templates = [
+        ["Resignation Letter", "Tell your boss that greatness has moved on.", "I would like to resign from my position. My final day will be two weeks from today. Thank you for the opportunity."],
+        ["College Application", "Convince the university they need you.", "I submitted my college application and I am excited to be considered for admission."],
+        ["Cover Letter", "Why hire a candidate when you can hire a legend?", "I am applying for this role because my skills and experience make me a strong fit for your team."],
+        ["Dating Profile", "The lion enters the jungle.", "I enjoy good food, travel, football, and meeting someone with a great sense of humor."],
+        ["LinkedIn Announcement", "Promotion merely caught up with destiny.", "I am excited to share that I have started a new role and I am grateful for everyone who supported me."],
+        ["Fantasy Football Trash Talk", "Prepare your opponents for emotional damage.", "Good luck this week. You are going to need it because my lineup is looking very strong."],
+        ["Best Man Speech", "Turn a wedding speech into a legendary event.", "I am honored to stand here today and say a few words about my friend on this special day."],
+        ["Parent-Teacher Conference", "Explain your child's greatness.", "My child is working hard, learning every day, and I appreciate your guidance this school year."],
+        ["Vacation Request", "Request time off like a king.", "I would like to request time off next month for a family vacation. Please let me know if this works."],
+        ["Customer Complaint", "Complain with absolute confidence.", "I am writing because my order arrived late and the item was damaged. I would like a refund or replacement."]
+      ];
+
+      const challenges = [
+        "Explain why you were late.",
+        "Ask for a raise.",
+        "Break up with someone.",
+        "Apply to Harvard.",
+        "Ask your parents for money.",
+        "Request a refund.",
+        "Announce you are starting a podcast.",
+        "Apologize for forgetting a birthday.",
+        "Ask your landlord to fix the sink.",
+        "Tell your group chat you are not coming."
+      ];
+
+      const loadingMessages = [
+        "Zlatan is considering your request...",
+        "Greatness is warming up...",
+        "The lion is preparing a statement...",
+        "Destiny is adjusting its boots..."
+      ];
+
+      const formats = {
+        story: ["Story", 1080, 1920],
+        twitter: ["X/Twitter", 1600, 900],
+        facebook: ["Facebook", 1200, 630],
+        whatsapp: ["WhatsApp", 1080, 1080]
+      };
+
+      const localizedFrames = {
+        en: ["Zlatan does not simply say:", "Zlatan announces it, destiny takes notes, and the room becomes slightly more historic."],
+        es: ["Zlatan no simplemente dice:", "Zlatan lo anuncia, el destino toma nota y la sala se vuelve un poco más histórica."],
+        fr: ["Zlatan ne dit pas simplement :", "Zlatan l'annonce, le destin prend des notes, et la piece devient un peu plus historique."],
+        de: ["Zlatan sagt nicht einfach:", "Zlatan verkündet es, das Schicksal macht Notizen, und der Raum wird ein wenig historischer."],
+        pt: ["Zlatan nao apenas diz:", "Zlatan anuncia, o destino toma nota, e a sala fica um pouco mais historica."],
+        it: ["Zlatan non dice semplicemente:", "Zlatan lo annuncia, il destino prende appunti, e la stanza diventa un po' piu storica."],
+        ja: ["Zlatanはただこう言うのではない:", "Zlatanが宣言すると、運命はメモを取り、その場は少し伝説になる。"],
+        ko: ["Zlatan은 단순히 말하지 않는다:", "Zlatan이 선언하면 운명은 기록하고, 그 순간은 조금 더 전설이 된다。"],
+        "zh-CN": ["Zlatan不只是说：", "Zlatan一宣布，命运就开始记录，整个房间都更接近传奇。"],
+        "zh-TW": ["Zlatan不只是說：", "Zlatan一宣布，命運就開始記錄，整個房間都更接近傳奇。"]
+      };
+
+      const state = {
+        output: "",
+        selectedFormat: "story",
+        worldCupMode: true
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const input = $("input");
+      const output = $("output");
+      const status = $("status");
+      const counter = $("counter");
+
+      function setup() {
+        $("language").innerHTML = languages
+          .map(([code, label, native]) => `<option value="${code}">${label} · ${native}</option>`)
+          .join("");
+
+        $("templates").innerHTML = templates
+          .map(
+            ([title, description, starter], index) => `
+              <button class="template-card" type="button" data-template="${index}">
+                <strong>${title}</strong>
+                <span>${description}</span>
+              </button>`
+          )
+          .join("");
+
+        $("formats").innerHTML = Object.entries(formats)
+          .map(
+            ([key, [label]]) => `
+              <button class="format ${key === state.selectedFormat ? "active" : ""}" type="button" data-format="${key}">
+                ${label}
+              </button>`
+          )
+          .join("");
+
+        document.querySelectorAll("[data-template]").forEach((button) => {
+          button.addEventListener("click", () => {
+            input.value = templates[Number(button.dataset.template)][2];
+            state.output = "";
+            renderOutput();
+            updateCounter();
+          });
+        });
+
+        document.querySelectorAll("[data-format]").forEach((button) => {
+          button.addEventListener("click", () => {
+            state.selectedFormat = button.dataset.format;
+            document.querySelectorAll(".format").forEach((item) => item.classList.remove("active"));
+            button.classList.add("active");
+          });
+        });
+
+        input.addEventListener("input", updateCounter);
+        $("worldCupMode").addEventListener("click", toggleWorldCup);
+        $("translate").addEventListener("click", () => translate());
+        $("challenge").addEventListener("click", useChallenge);
+        $("copy").addEventListener("click", copyOutput);
+        $("share").addEventListener("click", shareOutput);
+        $("download").addEventListener("click", downloadImage);
+        $("another").addEventListener("click", () => translate(String(Date.now())));
+        updateCounter();
+      }
+
+      function updateCounter() {
+        counter.textContent = `${input.value.length}/${CONFIG.maxChars}`;
+      }
+
+      function setStatus(message, isError = false) {
+        status.textContent = message;
+        status.classList.toggle("error", isError);
+        status.classList.toggle("loading", Boolean(message) && !isError);
+      }
+
+      function toggleWorldCup() {
+        state.worldCupMode = !state.worldCupMode;
+        $("worldCupMode").setAttribute("aria-pressed", String(state.worldCupMode));
+      }
+
+      function useChallenge() {
+        input.value = challenges[Math.floor(Math.random() * challenges.length)];
+        state.output = "";
+        renderOutput();
+        updateCounter();
+        setStatus("");
+      }
+
+      async function translate(variationSeed = "") {
+        const text = input.value.trim();
+
+        if (!text) {
+          setStatus("Enter ordinary text first. Greatness needs raw material.", true);
+          return;
+        }
+
+        setButtons(false);
+        setStatus(loadingMessages[Math.floor(Math.random() * loadingMessages.length)]);
+
+        try {
+          if (CONFIG.translateApiEndpoint) {
+            const response = await fetch(CONFIG.translateApiEndpoint, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                text,
+                language: $("language").value,
+                worldCupMode: state.worldCupMode,
+                variationSeed
+              })
+            });
+
+            if (response.ok) {
+              const payload = await response.json();
+              state.output = payload.output;
+              renderOutput();
+              setStatus("");
+              return;
+            }
+          }
+
+          await new Promise((resolve) => setTimeout(resolve, 420));
+          state.output = localZlatanate(text, $("language").value, variationSeed);
+          renderOutput();
+          setStatus("");
+        } catch (error) {
+          state.output = localZlatanate(text, $("language").value, variationSeed);
+          renderOutput();
+          setStatus("");
+        } finally {
+          setButtons(true);
+        }
+      }
+
+      function localZlatanate(text, language, variationSeed) {
+        const clean = text.replace(/\s+/g, " ").slice(0, 320);
+        const frame = localizedFrames[language] || localizedFrames.en;
+        const endings = [
+          "The grass leans closer. The scoreboard applauds.",
+          "The lion signs it with thunder and lets history deliver the envelope.",
+          "Ordinary people call it a message. Zlatan calls it a coronation.",
+          "The king has spoken; the calendar will remember the date."
+        ];
+        const worldCup = state.worldCupMode
+          ? " This is not a sentence; it is a World Cup final wearing boots."
+          : "";
+        const index = Math.abs(hash(clean + language + variationSeed)) % endings.length;
+
+        return `${frame[0]} "${clean}" ${frame[1]} ${endings[index]}${worldCup}`;
+      }
+
+      function hash(value) {
+        let result = 5381;
+        for (let index = 0; index < value.length; index += 1) {
+          result = (result * 33) ^ value.charCodeAt(index);
+        }
+        return result >>> 0;
+      }
+
+      function renderOutput() {
+        if (!state.output) {
+          output.textContent = "Greatness will appear here when the translation is complete.";
+          output.classList.add("empty");
+        } else {
+          output.textContent = state.output;
+          output.classList.remove("empty");
+        }
+
+        setButtons(true);
+      }
+
+      function setButtons(enabled) {
+        const hasOutput = Boolean(state.output);
+        $("translate").disabled = !enabled;
+        $("copy").disabled = !hasOutput;
+        $("share").disabled = !hasOutput;
+        $("download").disabled = !hasOutput;
+        $("another").disabled = !hasOutput || !enabled;
+      }
+
+      async function copyOutput() {
+        if (!state.output) return;
+        await navigator.clipboard.writeText(state.output);
+        $("copy").textContent = "✓ Copied";
+        setTimeout(() => {
+          $("copy").textContent = "⧉ Copy";
+        }, 1400);
+      }
+
+      async function shareOutput() {
+        if (!state.output) return;
+
+        if (navigator.share) {
+          await navigator.share({
+            title: "Zlatanator",
+            text: state.output
+          });
+        } else {
+          await copyOutput();
+        }
+      }
+
+      function downloadImage() {
+        const dataUrl = createShareCard(state.output, state.selectedFormat);
+        const link = document.createElement("a");
+        link.download = `zlatanator-${state.selectedFormat}.png`;
+        link.href = dataUrl;
+        link.click();
+      }
+
+      function createShareCard(text, format) {
+        const [, width, height] = formats[format];
+        const canvas = document.createElement("canvas");
+        const scale = window.devicePixelRatio || 1;
+        canvas.width = width * scale;
+        canvas.height = height * scale;
+        const context = canvas.getContext("2d");
+        context.scale(scale, scale);
+
+        context.fillStyle = "#090909";
+        context.fillRect(0, 0, width, height);
+        const gradient = context.createLinearGradient(0, 0, width, height);
+        gradient.addColorStop(0, "rgba(232,189,74,0.24)");
+        gradient.addColorStop(0.58, "rgba(23,77,61,0.24)");
+        gradient.addColorStop(1, "rgba(255,255,255,0.04)");
+        context.fillStyle = gradient;
+        context.fillRect(0, 0, width, height);
+
+        const margin = Math.round(width * 0.09);
+        const fontSize = Math.max(46, Math.round(width / 19));
+        const lineHeight = Math.round(fontSize * 1.22);
+        context.fillStyle = "#e8bd4a";
+        context.font = `900 ${Math.round(fontSize * 0.76)}px Arial`;
+        context.fillText("ZLATANATOR", margin, margin + 28);
+
+        context.fillStyle = "#fff8e7";
+        context.font = `900 ${fontSize}px Arial`;
+        const lines = wrapText(context, text, width - margin * 2).slice(
+          0,
+          Math.floor((height * 0.58) / lineHeight)
+        );
+        let y = Math.round(height * 0.5 - (lines.length * lineHeight) / 2);
+        lines.forEach((line) => {
+          context.fillText(line, margin, y);
+          y += lineHeight;
+        });
+
+        context.strokeStyle = "rgba(232,189,74,0.55)";
+        context.lineWidth = 4;
+        context.strokeRect(margin, margin + 70, width - margin * 2, height - margin * 2 - 120);
+
+        context.fillStyle = "#e8bd4a";
+        context.font = `900 ${Math.round(fontSize * 0.95)}px Arial`;
+        context.fillText("LION MODE", margin, height - margin);
+        context.fillStyle = "#fff8e7";
+        context.font = `700 ${Math.round(fontSize * 0.42)}px Arial`;
+        context.fillText("Ordinary text enters. Greatness leaves.", margin, height - margin + 46);
+        return canvas.toDataURL("image/png");
+      }
+
+      function wrapText(context, text, maxWidth) {
+        const words = text.split(/\s+/);
+        const lines = [];
+        let current = "";
+
+        words.forEach((word) => {
+          const next = current ? `${current} ${word}` : word;
+          if (context.measureText(next).width <= maxWidth) {
+            current = next;
+          } else {
+            if (current) lines.push(current);
+            current = word;
+          }
+        });
+
+        if (current) lines.push(current);
+        return lines;
+      }
+
+      setup();
+
+      const localizedCopy = {
+        en: {
+          dir: "ltr",
+          meta: "Transform ordinary text into absurdly confident football-legend speech.",
+          badge: "World Cup-ready AI",
+          intro: "Paste ordinary text. Receive unreasonable confidence. Screenshot immediately.",
+          selectLabel: "Output language",
+          worldCupMode: "World Cup Mode",
+          templatesLabel: "Templates",
+          ordinaryText: "Ordinary Text",
+          placeholder: "Enter ordinary text here...",
+          translateButton: "Translate to Zlatan",
+          challengeButton: "Challenge",
+          legendaryOutput: "Legendary Output",
+          shareCard: "Share Card",
+          emptyOutput: "Greatness will appear here when the translation is complete.",
+          copyButton: "Copy",
+          copiedButton: "Copied",
+          shareButton: "Share",
+          imageButton: "Image",
+          anotherButton: "Another",
+          finePrint: "Static mode uses an in-browser humor engine. For true AI output, connect the optional API endpoint in the script config to a serverless function.",
+          noInput: "Enter ordinary text first. Greatness needs raw material.",
+          shareTagline: "Ordinary text enters. Greatness leaves.",
+          lionMode: "LION MODE",
+          formats: ["Story", "X/Twitter", "Facebook", "WhatsApp"],
+          loading: loadingMessages,
+          fallback: {
+            lead: "Zlatan does not simply say:",
+            tail: "Zlatan announces it, destiny takes notes, and the room becomes slightly more historic.",
+            endings: [
+              "The grass leans closer. The scoreboard applauds.",
+              "The lion signs it with thunder and lets history deliver the envelope.",
+              "Ordinary people call it a message. Zlatan calls it a coronation.",
+              "The king has spoken; the calendar will remember the date."
+            ],
+            worldCup: " This is not a sentence; it is a World Cup final wearing boots."
+          },
+          challenges
+        },
+        es: {
+          dir: "ltr",
+          meta: "Convierte texto normal en discurso de leyenda del fútbol absurdamente segura.",
+          badge: "IA lista para el Mundial",
+          intro: "Pega texto normal. Recibe confianza desmedida. Haz captura al instante.",
+          selectLabel: "Idioma de salida",
+          worldCupMode: "Modo Mundial",
+          templatesLabel: "Plantillas",
+          ordinaryText: "Texto normal",
+          placeholder: "Escribe texto normal aqui...",
+          translateButton: "Traducir a Zlatan",
+          challengeButton: "Reto",
+          legendaryOutput: "Resultado legendario",
+          shareCard: "Tarjeta para compartir",
+          emptyOutput: "La grandeza aparecera aqui cuando termine la traduccion.",
+          copyButton: "Copiar",
+          copiedButton: "Copiado",
+          shareButton: "Compartir",
+          imageButton: "Imagen",
+          anotherButton: "Otra version",
+          finePrint: "El modo estatico usa un motor de humor en el navegador. Para salida con IA real, conecta el endpoint opcional a una funcion serverless.",
+          noInput: "Escribe texto normal primero. La grandeza necesita materia prima.",
+          shareTagline: "Entra texto normal. Sale grandeza.",
+          lionMode: "MODO LEON",
+          formats: ["Historia", "X/Twitter", "Facebook", "WhatsApp"],
+          loading: ["Zlatan esta considerando tu solicitud...", "La grandeza esta calentando...", "El leon prepara una declaracion...", "El destino se ajusta las botas..."],
+          fallback: {
+            lead: "Zlatan no simplemente dice:",
+            tail: "Zlatan lo anuncia, el destino toma nota y la sala se vuelve un poco mas historica.",
+            endings: [
+              "El cesped se inclina. El marcador aplaude.",
+              "El leon lo firma con trueno y deja que la historia entregue el sobre.",
+              "La gente normal lo llama mensaje. Zlatan lo llama coronacion.",
+              "El rey ha hablado; el calendario recordara la fecha."
+            ],
+            worldCup: " Esto no es una frase; es una final del Mundial con botas."
+          },
+          challenges: ["Explica por que llegaste tarde.", "Pide un aumento.", "Termina una relacion.", "Postula a Harvard.", "Pide dinero a tus padres.", "Solicita un reembolso.", "Anuncia que empiezas un podcast.", "Disculpate por olvidar un cumpleanos.", "Pide al casero que arregle el fregadero.", "Dile al chat que no vas."]
+        },
+        fr: {
+          dir: "ltr",
+          meta: "Transforme un texte ordinaire en discours de legende du football absurdement confiante.",
+          badge: "IA prete pour la Coupe du monde",
+          intro: "Colle un texte ordinaire. Recois une confiance demesuree. Capture tout de suite.",
+          selectLabel: "Langue de sortie",
+          worldCupMode: "Mode Coupe du monde",
+          templatesLabel: "Modeles",
+          ordinaryText: "Texte ordinaire",
+          placeholder: "Entrez un texte ordinaire ici...",
+          translateButton: "Traduire en Zlatan",
+          challengeButton: "Defi",
+          legendaryOutput: "Resultat legendaire",
+          shareCard: "Carte a partager",
+          emptyOutput: "La grandeur apparaitra ici quand la traduction sera terminee.",
+          copyButton: "Copier",
+          copiedButton: "Copie",
+          shareButton: "Partager",
+          imageButton: "Image",
+          anotherButton: "Autre version",
+          finePrint: "Le mode statique utilise un moteur d'humour dans le navigateur. Pour une vraie sortie IA, connectez l'endpoint optionnel a une fonction serverless.",
+          noInput: "Entre d'abord un texte ordinaire. La grandeur a besoin de matiere premiere.",
+          shareTagline: "Le texte ordinaire entre. La grandeur sort.",
+          lionMode: "MODE LION",
+          formats: ["Story", "X/Twitter", "Facebook", "WhatsApp"],
+          loading: ["Zlatan considere votre demande...", "La grandeur s'echauffe...", "Le lion prepare une declaration...", "Le destin ajuste ses crampons..."],
+          fallback: {
+            lead: "Zlatan ne dit pas simplement :",
+            tail: "Zlatan l'annonce, le destin prend des notes, et la piece devient un peu plus historique.",
+            endings: ["La pelouse se penche. Le tableau d'affichage applaudit.", "Le lion signe avec le tonnerre et laisse l'histoire livrer l'enveloppe.", "Les gens ordinaires appellent ca un message. Zlatan appelle ca un couronnement.", "Le roi a parle; le calendrier retiendra la date."],
+            worldCup: " Ce n'est pas une phrase; c'est une finale de Coupe du monde avec des crampons."
+          },
+          challenges: ["Explique pourquoi tu etais en retard.", "Demande une augmentation.", "Romps avec quelqu'un.", "Postule a Harvard.", "Demande de l'argent a tes parents.", "Demande un remboursement.", "Annonce que tu lances un podcast.", "Excuse-toi d'avoir oublie un anniversaire.", "Demande au proprietaire de reparer l'evier.", "Dis au groupe que tu ne viens pas."]
+        },
+        de: {
+          dir: "ltr",
+          meta: "Verwandle normalen Text in absurd selbstbewusste Fussballlegenden-Sprache.",
+          badge: "WM-bereite KI",
+          intro: "Fuge normalen Text ein. Erhalte masslose Selbstsicherheit. Sofort Screenshot machen.",
+          selectLabel: "Ausgabesprache",
+          worldCupMode: "WM-Modus",
+          templatesLabel: "Vorlagen",
+          ordinaryText: "Normaler Text",
+          placeholder: "Normalen Text hier eingeben...",
+          translateButton: "In Zlatan ubersetzen",
+          challengeButton: "Challenge",
+          legendaryOutput: "Legendare Ausgabe",
+          shareCard: "Share-Karte",
+          emptyOutput: "Die Grosse erscheint hier, sobald die Ubersetzung fertig ist.",
+          copyButton: "Kopieren",
+          copiedButton: "Kopiert",
+          shareButton: "Teilen",
+          imageButton: "Bild",
+          anotherButton: "Andere Version",
+          finePrint: "Der statische Modus nutzt einen Humor-Motor im Browser. Fur echte KI-Ausgabe verbinde den optionalen Endpoint mit einer serverlosen Funktion.",
+          noInput: "Gib zuerst normalen Text ein. Grosse braucht Rohmaterial.",
+          shareTagline: "Normaler Text kommt rein. Grosse geht raus.",
+          lionMode: "LOWENMODUS",
+          formats: ["Story", "X/Twitter", "Facebook", "WhatsApp"],
+          loading: ["Zlatan pruft deine Anfrage...", "Die Grosse warmt sich auf...", "Der Lowe bereitet eine Aussage vor...", "Das Schicksal schnurt die Schuhe..."],
+          fallback: {
+            lead: "Zlatan sagt nicht einfach:",
+            tail: "Zlatan verkundet es, das Schicksal macht Notizen, und der Raum wird ein wenig historischer.",
+            endings: ["Der Rasen beugt sich vor. Die Anzeigetafel applaudiert.", "Der Lowe unterschreibt mit Donner und lasst die Geschichte den Umschlag liefern.", "Normale Menschen nennen es eine Nachricht. Zlatan nennt es eine Kronung.", "Der Konig hat gesprochen; der Kalender wird sich an das Datum erinnern."],
+            worldCup: " Das ist kein Satz; das ist ein WM-Finale mit Fussballschuhen."
+          },
+          challenges: ["Erklare, warum du zu spat warst.", "Bitte um eine Gehaltserhohung.", "Mach Schluss mit jemandem.", "Bewirb dich in Harvard.", "Bitte deine Eltern um Geld.", "Fordere eine Ruckerstattung.", "Kundige einen Podcast an.", "Entschuldige dich fur einen vergessenen Geburtstag.", "Bitte den Vermieter, das Waschbecken zu reparieren.", "Sag dem Gruppenchat, dass du nicht kommst."]
+        },
+        pt: {
+          dir: "ltr",
+          meta: "Transforme texto comum em fala absurdamente confiante de lenda do futebol.",
+          badge: "IA pronta para a Copa",
+          intro: "Cole texto comum. Receba confianca absurda. Tire print imediatamente.",
+          selectLabel: "Idioma de saida",
+          worldCupMode: "Modo Copa",
+          templatesLabel: "Modelos",
+          ordinaryText: "Texto comum",
+          placeholder: "Digite texto comum aqui...",
+          translateButton: "Traduzir para Zlatan",
+          challengeButton: "Desafio",
+          legendaryOutput: "Resultado lendario",
+          shareCard: "Cartao para compartilhar",
+          emptyOutput: "A grandeza aparecera aqui quando a traducao terminar.",
+          copyButton: "Copiar",
+          copiedButton: "Copiado",
+          shareButton: "Compartilhar",
+          imageButton: "Imagem",
+          anotherButton: "Outra versao",
+          finePrint: "O modo estatico usa um motor de humor no navegador. Para IA real, conecte o endpoint opcional a uma funcao serverless.",
+          noInput: "Digite texto comum primeiro. A grandeza precisa de materia-prima.",
+          shareTagline: "Entra texto comum. Sai grandeza.",
+          lionMode: "MODO LEAO",
+          formats: ["Story", "X/Twitter", "Facebook", "WhatsApp"],
+          loading: ["Zlatan esta considerando seu pedido...", "A grandeza esta aquecendo...", "O leao prepara uma declaracao...", "O destino ajusta as chuteiras..."],
+          fallback: {
+            lead: "Zlatan nao apenas diz:",
+            tail: "Zlatan anuncia, o destino toma nota, e a sala fica um pouco mais historica.",
+            endings: ["O gramado se inclina. O placar aplaude.", "O leao assina com trovao e deixa a historia entregar o envelope.", "Pessoas comuns chamam de mensagem. Zlatan chama de coroacao.", "O rei falou; o calendario lembrara a data."],
+            worldCup: " Isto nao e uma frase; e uma final de Copa do Mundo usando chuteiras."
+          },
+          challenges: ["Explique por que voce se atrasou.", "Peca um aumento.", "Termine com alguem.", "Candidate-se a Harvard.", "Peca dinheiro aos seus pais.", "Solicite um reembolso.", "Anuncie que vai comecar um podcast.", "Peca desculpas por esquecer um aniversario.", "Peca ao proprietario para consertar a pia.", "Diga ao grupo que voce nao vai."]
+        }
+      };
+
+      Object.assign(localizedCopy, {
+        it: makeRomance("Italiano", "Modalita Mondiali", "La grandezza apparira qui quando la traduzione sara completa.", "Zlatan non dice semplicemente:", "Zlatan lo annuncia, il destino prende appunti e la stanza diventa un po' piu storica.", "Questa non e una frase; e una finale mondiale con gli scarpini."),
+        nl: makeGermanic("Nederlands", "WK-modus", "Grootheid verschijnt hier zodra de vertaling klaar is.", "Zlatan zegt niet zomaar:", "Zlatan kondigt het aan, het lot maakt notities en de kamer wordt iets historischer.", "Dit is geen zin; dit is een WK-finale op voetbalschoenen."),
+        sv: makeGermanic("Svenska", "VM-lage", "Storheten visas har nar oversattningen ar klar.", "Zlatan sager inte bara:", "Zlatan tillkannager det, odet antecknar och rummet blir lite mer historiskt.", "Det har ar inte en mening; det ar en VM-final med dobbar."),
+        no: makeGermanic("Norsk", "VM-modus", "Storheten vises her nar oversettelsen er ferdig.", "Zlatan sier ikke bare:", "Zlatan annonserer det, skjebnen noterer, og rommet blir litt mer historisk.", "Dette er ikke en setning; det er en VM-finale med fotballsko."),
+        da: makeGermanic("Dansk", "VM-tilstand", "Storheden vises her, nar oversaettelsen er faerdig.", "Zlatan siger ikke bare:", "Zlatan annoncerer det, skaebnen tager noter, og rummet bliver lidt mere historisk.", "Dette er ikke en saetning; det er en VM-finale med fodboldstovler."),
+        tr: makeCompact("Turkce", "Dunya Kupasi Modu", "Buyukluk, ceviri tamamlaninca burada gorunecek.", "Zlatan sadece soylemez:", "Zlatan ilan eder, kader not alir ve oda biraz daha tarihi olur.", "Bu bir cumle degil; krampon giymis bir Dunya Kupasi finali."),
+        pl: makeCompact("Polski", "Tryb mundialu", "Wielkosc pojawi sie tutaj po zakonczeniu tlumaczenia.", "Zlatan nie mowi po prostu:", "Zlatan to oglasza, przeznaczenie robi notatki, a pokoj staje sie odrobine bardziej historyczny.", "To nie zdanie; to final mundialu w korkach."),
+        id: makeCompact("Bahasa Indonesia", "Mode Piala Dunia", "Kehebatan akan muncul di sini saat terjemahan selesai.", "Zlatan tidak sekadar berkata:", "Zlatan mengumumkannya, takdir mencatat, dan ruangan menjadi sedikit lebih bersejarah.", "Ini bukan kalimat; ini final Piala Dunia memakai sepatu bola."),
+        vi: makeCompact("Tieng Viet", "Che do World Cup", "Su vi dai se xuat hien o day khi ban dich hoan tat.", "Zlatan khong chi noi:", "Zlatan tuyen bo, dinh menh ghi chep, va can phong tro nen lich su hon mot chut.", "Day khong phai la mot cau; day la tran chung ket World Cup mang giay da bong."),
+        ru: makeCompact("Русский", "Режим чемпионата мира", "Величие появится здесь, когда перевод будет готов.", "Златан не просто говорит:", "Златан объявляет это, судьба делает заметки, и комната становится немного историчнее.", "Это не предложение; это финал чемпионата мира в бутсах."),
+        uk: makeCompact("Українська", "Режим чемпіонату світу", "Велич з'явиться тут, коли переклад буде готовий.", "Златан не просто каже:", "Златан оголошує це, доля робить нотатки, і кімната стає трохи історичнішою.", "Це не речення; це фінал чемпіонату світу у бутсах."),
+        hi: makeIndic("हिन्दी", "विश्व कप मोड", "अनुवाद पूरा होते ही महानता यहां दिखाई देगी।", "Zlatan सिर्फ यह नहीं कहता:", "Zlatan घोषणा करता है, किस्मत नोट्स लेती है, और कमरा थोड़ा और ऐतिहासिक हो जाता है।", "यह वाक्य नहीं है; यह जूतों में विश्व कप फाइनल है।"),
+        bn: makeIndic("বাংলা", "বিশ্বকাপ মোড", "অনুবাদ শেষ হলে মহত্ত্ব এখানে দেখা যাবে।", "Zlatan শুধু বলে না:", "Zlatan ঘোষণা করে, নিয়তি নোট নেয়, আর ঘরটা একটু বেশি ঐতিহাসিক হয়ে যায়।", "এটা বাক্য নয়; এটা বুট পরা বিশ্বকাপ ফাইনাল।"),
+        ja: makeCjk("日本語", "ワールドカップモード", "翻訳が完了すると、ここに偉大さが現れます。", "Zlatanはただこう言うのではない:", "Zlatanが宣言すると、運命はメモを取り、その場は少し伝説になる。", "これは文章ではない。スパイクを履いたワールドカップ決勝だ。"),
+        ko: makeCjk("한국어", "월드컵 모드", "번역이 완료되면 위대함이 여기에 나타납니다.", "Zlatan은 단순히 말하지 않는다:", "Zlatan이 선언하면 운명은 기록하고, 그 순간은 조금 더 전설이 된다.", "이것은 문장이 아니다. 축구화를 신은 월드컵 결승이다."),
+        "zh-CN": makeCjk("简体中文", "世界杯模式", "翻译完成后，伟大会出现在这里。", "Zlatan不只是说：", "Zlatan一宣布，命运就开始记录，整个房间都更接近传奇。", "这不是一句话；这是穿着球鞋的世界杯决赛。"),
+        "zh-TW": makeCjk("繁體中文", "世界盃模式", "翻譯完成後，偉大會出現在這裡。", "Zlatan不只是說：", "Zlatan一宣布，命運就開始記錄，整個房間都更接近傳奇。", "這不是一句話；這是穿著球鞋的世界盃決賽。"),
+        ar: makeRtl("العربية", "وضع كأس العالم", "ستظهر العظمة هنا عند اكتمال التحويل.", "زلاتان لا يقول فقط:", "زلاتان يعلنها، والقدر يدوّن، والغرفة تصبح أكثر تاريخا.", "هذه ليست جملة؛ إنها نهائي كأس العالم يرتدي حذاء الكرة."),
+        ur: makeRtl("اردو", "ورلڈ کپ موڈ", "ترجمہ مکمل ہوتے ہی عظمت یہاں ظاہر ہوگی۔", "Zlatan صرف یہ نہیں کہتا:", "Zlatan اعلان کرتا ہے، قسمت نوٹ لیتی ہے، اور کمرہ کچھ زیادہ تاریخی ہو جاتا ہے۔", "یہ جملہ نہیں؛ یہ فٹبال بوٹ پہنے ورلڈ کپ فائنل ہے۔"),
+        th: makeCjk("ไทย", "โหมดฟุตบอลโลก", "ความยิ่งใหญ่จะปรากฏที่นี่เมื่อแปลเสร็จ", "Zlatan ไม่ได้แค่พูดว่า:", "Zlatan ประกาศมัน โชคชะตาจดบันทึก และห้องนี้ก็กลายเป็นประวัติศาสตร์ขึ้นอีกนิด", "นี่ไม่ใช่ประโยค นี่คือรอบชิงฟุตบอลโลกที่ใส่สตั๊ด")
+      });
+
+      const uiOverrides = {
+        it: {
+          badge: "IA pronta per i Mondiali",
+          intro: "Incolla testo normale. Ricevi fiducia smisurata. Fai subito uno screenshot.",
+          selectLabel: "Lingua di uscita",
+          templatesLabel: "Modelli",
+          ordinaryText: "Testo normale",
+          placeholder: "Inserisci qui il testo normale...",
+          translateButton: "Traduci in Zlatan",
+          challengeButton: "Sfida",
+          legendaryOutput: "Risultato leggendario",
+          shareCard: "Card da condividere",
+          copyButton: "Copia",
+          copiedButton: "Copiato",
+          shareButton: "Condividi",
+          imageButton: "Immagine",
+          anotherButton: "Altra versione",
+          finePrint: "La modalita statica usa un motore umoristico nel browser. Per vera IA, collega l'endpoint opzionale a una funzione serverless.",
+          noInput: "Inserisci prima del testo normale. La grandezza ha bisogno di materia prima.",
+          shareTagline: "Entra testo normale. Esce grandezza.",
+          lionMode: "MODALITA LEONE",
+          loading: ["Zlatan sta valutando la tua richiesta...", "La grandezza si sta scaldando...", "Il leone prepara una dichiarazione...", "Il destino si allaccia gli scarpini..."],
+          challenges: ["Spiega perche eri in ritardo.", "Chiedi un aumento.", "Lascia qualcuno.", "Candidati ad Harvard.", "Chiedi soldi ai tuoi genitori.", "Richiedi un rimborso.", "Annuncia un podcast.", "Scusati per un compleanno dimenticato.", "Chiedi al proprietario di riparare il lavandino.", "Di alla chat che non verrai."]
+        },
+        ja: {
+          badge: "ワールドカップ対応AI",
+          intro: "普通の文章を貼り付ける。過剰な自信を受け取る。すぐスクショ。",
+          selectLabel: "出力言語",
+          templatesLabel: "テンプレート",
+          ordinaryText: "普通の文章",
+          placeholder: "普通の文章をここに入力...",
+          translateButton: "Zlatan風に変換",
+          challengeButton: "お題",
+          legendaryOutput: "伝説の出力",
+          shareCard: "共有カード",
+          copyButton: "コピー",
+          copiedButton: "コピー済み",
+          shareButton: "共有",
+          imageButton: "画像",
+          anotherButton: "別バージョン",
+          finePrint: "静的モードではブラウザ内のユーモアエンジンを使います。本物のAI出力にはサーバーレス関数のエンドポイントを接続してください。",
+          noInput: "まず普通の文章を入力してください。偉大さには素材が必要です。",
+          shareTagline: "普通の文章が入り、偉大さが出る。",
+          lionMode: "ライオンモード",
+          loading: ["Zlatanが依頼を検討中...", "偉大さがウォームアップ中...", "ライオンが声明を準備中...", "運命がスパイクを調整中..."],
+          challenges: ["遅刻した理由を説明する。", "昇給をお願いする。", "別れを告げる。", "ハーバードに出願する。", "親にお金を頼む。", "返金を依頼する。", "ポッドキャスト開始を発表する。", "誕生日を忘れたことを謝る。", "大家に流しの修理を頼む。", "グループチャットに行かないと伝える。"]
+        },
+        ko: {
+          badge: "월드컵 준비 AI",
+          intro: "평범한 문장을 붙여 넣으세요. 터무니없는 자신감을 받으세요. 바로 공유하세요.",
+          selectLabel: "출력 언어",
+          templatesLabel: "템플릿",
+          ordinaryText: "평범한 문장",
+          placeholder: "평범한 문장을 여기에 입력하세요...",
+          translateButton: "Zlatan 스타일로 변환",
+          challengeButton: "도전",
+          legendaryOutput: "전설적인 출력",
+          shareCard: "공유 카드",
+          copyButton: "복사",
+          copiedButton: "복사됨",
+          shareButton: "공유",
+          imageButton: "이미지",
+          anotherButton: "다른 버전",
+          finePrint: "정적 모드는 브라우저 내 유머 엔진을 사용합니다. 실제 AI 출력은 서버리스 엔드포인트를 연결하세요.",
+          noInput: "먼저 평범한 문장을 입력하세요. 위대함에는 재료가 필요합니다.",
+          shareTagline: "평범한 문장이 들어오고, 위대함이 나간다.",
+          lionMode: "라이언 모드",
+          loading: ["Zlatan이 요청을 검토 중...", "위대함이 몸을 푸는 중...", "사자가 성명을 준비 중...", "운명이 축구화를 조정 중..."],
+          challenges: ["늦은 이유를 설명하기.", "연봉 인상 요청하기.", "이별 말하기.", "하버드에 지원하기.", "부모님께 돈 부탁하기.", "환불 요청하기.", "팟캐스트 시작 발표하기.", "생일을 잊은 것 사과하기.", "집주인에게 싱크대 수리 요청하기.", "단체 채팅에 못 간다고 말하기."]
+        },
+        "zh-CN": {
+          badge: "世界杯就绪 AI",
+          intro: "粘贴普通文字。获得离谱自信。立刻截图。",
+          selectLabel: "输出语言",
+          templatesLabel: "模板",
+          ordinaryText: "普通文字",
+          placeholder: "在这里输入普通文字...",
+          translateButton: "转换成 Zlatan 风格",
+          challengeButton: "挑战",
+          legendaryOutput: "传奇输出",
+          shareCard: "分享卡片",
+          copyButton: "复制",
+          copiedButton: "已复制",
+          shareButton: "分享",
+          imageButton: "图片",
+          anotherButton: "另一个版本",
+          finePrint: "静态模式使用浏览器内幽默引擎。如需真正 AI 输出，请连接 serverless 端点。",
+          noInput: "请先输入普通文字。伟大需要原材料。",
+          shareTagline: "普通文字进入，伟大离开。",
+          lionMode: "雄狮模式",
+          loading: ["Zlatan 正在考虑你的请求...", "伟大正在热身...", "雄狮正在准备声明...", "命运正在调整球鞋..."],
+          challenges: ["解释你为什么迟到。", "请求加薪。", "和某人分手。", "申请哈佛。", "向父母要钱。", "申请退款。", "宣布你要开播客。", "为忘记生日道歉。", "请房东修水槽。", "告诉群聊你不去了。"]
+        },
+        "zh-TW": {
+          badge: "世界盃就緒 AI",
+          intro: "貼上普通文字。獲得誇張自信。立刻截圖。",
+          selectLabel: "輸出語言",
+          templatesLabel: "範本",
+          ordinaryText: "普通文字",
+          placeholder: "在這裡輸入普通文字...",
+          translateButton: "轉成 Zlatan 風格",
+          challengeButton: "挑戰",
+          legendaryOutput: "傳奇輸出",
+          shareCard: "分享卡片",
+          copyButton: "複製",
+          copiedButton: "已複製",
+          shareButton: "分享",
+          imageButton: "圖片",
+          anotherButton: "另一版本",
+          finePrint: "靜態模式使用瀏覽器內幽默引擎。如需真正 AI 輸出，請連接 serverless 端點。",
+          noInput: "請先輸入普通文字。偉大需要原料。",
+          shareTagline: "普通文字進入，偉大離開。",
+          lionMode: "雄獅模式",
+          loading: ["Zlatan 正在考慮你的請求...", "偉大正在熱身...", "雄獅正在準備聲明...", "命運正在調整球鞋..."],
+          challenges: ["解釋你為什麼遲到。", "要求加薪。", "和某人分手。", "申請哈佛。", "向父母要錢。", "申請退款。", "宣布你要開播客。", "為忘記生日道歉。", "請房東修水槽。", "告訴群組你不去了。"]
+        },
+        hi: {
+          badge: "विश्व कप के लिए तैयार AI",
+          intro: "साधारण टेक्स्ट डालें। असाधारण आत्मविश्वास पाएं। तुरंत स्क्रीनशॉट लें।",
+          selectLabel: "आउटपुट भाषा",
+          templatesLabel: "टेम्पलेट",
+          ordinaryText: "साधारण टेक्स्ट",
+          placeholder: "साधारण टेक्स्ट यहां लिखें...",
+          translateButton: "Zlatan शैली में बदलें",
+          challengeButton: "चुनौती",
+          legendaryOutput: "दिग्गज आउटपुट",
+          shareCard: "शेयर कार्ड",
+          copyButton: "कॉपी",
+          copiedButton: "कॉपी हो गया",
+          shareButton: "शेयर",
+          imageButton: "इमेज",
+          anotherButton: "दूसरा संस्करण",
+          finePrint: "स्टैटिक मोड ब्राउज़र में हास्य इंजन इस्तेमाल करता है। वास्तविक AI आउटपुट के लिए serverless endpoint जोड़ें।",
+          noInput: "पहले साधारण टेक्स्ट लिखें। महानता को सामग्री चाहिए।",
+          shareTagline: "साधारण टेक्स्ट अंदर। महानता बाहर।",
+          lionMode: "लायन मोड",
+          loading: ["Zlatan आपकी विनती पर विचार कर रहा है...", "महानता वार्म अप कर रही है...", "शेर बयान तैयार कर रहा है...", "किस्मत जूते कस रही है..."],
+          challenges: ["बताएं कि आप देर से क्यों आए।", "वेतन वृद्धि मांगें।", "किसी से ब्रेकअप करें।", "हार्वर्ड में आवेदन करें।", "माता-पिता से पैसे मांगें।", "रिफंड मांगें।", "पॉडकास्ट शुरू करने की घोषणा करें।", "जन्मदिन भूलने पर माफी मांगें।", "मकान मालिक से सिंक ठीक करने को कहें।", "ग्रुप चैट में कहें कि आप नहीं आ रहे।"]
+        },
+        ar: {
+          badge: "ذكاء جاهز لكأس العالم",
+          intro: "الصق نصا عاديا. احصل على ثقة أسطورية. التقط الشاشة فورا.",
+          selectLabel: "لغة الإخراج",
+          templatesLabel: "القوالب",
+          ordinaryText: "النص العادي",
+          placeholder: "اكتب النص العادي هنا...",
+          translateButton: "حوّل إلى أسلوب Zlatan",
+          challengeButton: "تحدي",
+          legendaryOutput: "الناتج الأسطوري",
+          shareCard: "بطاقة مشاركة",
+          copyButton: "نسخ",
+          copiedButton: "تم النسخ",
+          shareButton: "مشاركة",
+          imageButton: "صورة",
+          anotherButton: "نسخة أخرى",
+          finePrint: "الوضع الثابت يستخدم محرك فكاهة داخل المتصفح. للإخراج الحقيقي بالذكاء الاصطناعي، صل endpoint serverless.",
+          noInput: "اكتب نصا عاديا أولا. العظمة تحتاج مادة خام.",
+          shareTagline: "يدخل النص العادي. تخرج العظمة.",
+          lionMode: "وضع الأسد",
+          loading: ["Zlatan يدرس طلبك...", "العظمة تقوم بالإحماء...", "الأسد يجهز بيانا...", "القدر يربط حذاءه..."],
+          challenges: ["اشرح لماذا تأخرت.", "اطلب زيادة راتب.", "أنهِ علاقة.", "تقدم إلى هارفارد.", "اطلب مالا من والديك.", "اطلب استردادا.", "أعلن أنك تبدأ بودكاست.", "اعتذر لأنك نسيت عيد ميلاد.", "اطلب من المالك إصلاح الحوض.", "أخبر المجموعة أنك لن تأتي."]
+        },
+        nl: {
+          badge: "WK-klare AI", intro: "Plak gewone tekst. Ontvang overdreven zelfvertrouwen. Maak direct een screenshot.", selectLabel: "Uitvoertaal", templatesLabel: "Sjablonen", ordinaryText: "Gewone tekst", placeholder: "Typ hier gewone tekst...", translateButton: "Vertaal naar Zlatan", challengeButton: "Uitdaging", legendaryOutput: "Legendarische output", shareCard: "Deelkaart", copyButton: "Kopieren", copiedButton: "Gekopieerd", shareButton: "Delen", imageButton: "Afbeelding", anotherButton: "Andere versie", finePrint: "Statische modus gebruikt een humormotor in de browser. Verbind een serverless endpoint voor echte AI-output.", noInput: "Typ eerst gewone tekst. Grootheid heeft grondstof nodig.", shareTagline: "Gewone tekst erin. Grootheid eruit.", lionMode: "LEEUWENMODUS", loading: ["Zlatan bekijkt je verzoek...", "Grootheid warmt op...", "De leeuw bereidt een verklaring voor...", "Het lot strikt de schoenen..."]
+        },
+        sv: {
+          badge: "VM-redo AI", intro: "Klistra in vanlig text. Fa orimligt sjalvfortroende. Ta en skarmbild direkt.", selectLabel: "Utmatningssprak", templatesLabel: "Mallar", ordinaryText: "Vanlig text", placeholder: "Skriv vanlig text har...", translateButton: "Oversatt till Zlatan", challengeButton: "Utmaning", legendaryOutput: "Legendariskt resultat", shareCard: "Delningskort", copyButton: "Kopiera", copiedButton: "Kopierat", shareButton: "Dela", imageButton: "Bild", anotherButton: "Annan version", finePrint: "Statiskt lage anvander en humormotor i webblasaren. Anslut en serverless endpoint for riktig AI-output.", noInput: "Skriv vanlig text forst. Storhet behover material.", shareTagline: "Vanlig text in. Storhet ut.", lionMode: "LEJONLAGE", loading: ["Zlatan overväger din begaran...", "Storheten varmer upp...", "Lejonet forbereder ett uttalande...", "Odet justerar skorna..."]
+        },
+        no: {
+          badge: "VM-klar AI", intro: "Lim inn vanlig tekst. Fa urimelig selvtillit. Ta skjermbilde med en gang.", selectLabel: "Utdata-sprak", templatesLabel: "Maler", ordinaryText: "Vanlig tekst", placeholder: "Skriv vanlig tekst her...", translateButton: "Oversett til Zlatan", challengeButton: "Utfordring", legendaryOutput: "Legendarisk resultat", shareCard: "Delingskort", copyButton: "Kopier", copiedButton: "Kopiert", shareButton: "Del", imageButton: "Bilde", anotherButton: "Annen versjon", finePrint: "Statisk modus bruker en humormotor i nettleseren. Koble til et serverless endpoint for ekte AI-resultat.", noInput: "Skriv vanlig tekst forst. Storhet trenger radmateriale.", shareTagline: "Vanlig tekst inn. Storhet ut.", lionMode: "LOVEMODUS", loading: ["Zlatan vurderer foresporselen...", "Storheten varmer opp...", "Loven forbereder en uttalelse...", "Skjebnen justerer skoene..."]
+        },
+        da: {
+          badge: "VM-klar AI", intro: "Indsaet almindelig tekst. Fa urimelig selvtillid. Tag screenshot med det samme.", selectLabel: "Outputsprog", templatesLabel: "Skabeloner", ordinaryText: "Almindelig tekst", placeholder: "Skriv almindelig tekst her...", translateButton: "Oversaet til Zlatan", challengeButton: "Udfordring", legendaryOutput: "Legendarisk resultat", shareCard: "Delekort", copyButton: "Kopier", copiedButton: "Kopieret", shareButton: "Del", imageButton: "Billede", anotherButton: "Anden version", finePrint: "Statisk tilstand bruger en humormotor i browseren. Tilslut et serverless endpoint for rigtig AI-output.", noInput: "Skriv almindelig tekst forst. Storhed kraever ravare.", shareTagline: "Almindelig tekst ind. Storhed ud.", lionMode: "LOVE-TILSTAND", loading: ["Zlatan overvejer din anmodning...", "Storheden varmer op...", "Loven forbereder en udtalelse...", "Skaebnen binder stoevlerne..."]
+        },
+        tr: {
+          badge: "Dunya Kupasi hazir AI", intro: "Sıradan metni yapıştır. Abartılı özgüven al. Hemen ekran görüntüsü al.", selectLabel: "Cikis dili", templatesLabel: "Sablonlar", ordinaryText: "Sıradan metin", placeholder: "Sıradan metni buraya yaz...", translateButton: "Zlatan'a cevir", challengeButton: "Meydan okuma", legendaryOutput: "Efsane cikti", shareCard: "Paylasim karti", copyButton: "Kopyala", copiedButton: "Kopyalandi", shareButton: "Paylas", imageButton: "Gorsel", anotherButton: "Baska versiyon", finePrint: "Statik mod tarayicida mizah motoru kullanir. Gercek AI icin serverless endpoint bagla.", noInput: "Once sıradan metin yaz. Buyuklugun ham maddeye ihtiyaci var.", shareTagline: "Sıradan metin girer. Buyukluk cikar.", lionMode: "ASLAN MODU", loading: ["Zlatan istegini degerlendiriyor...", "Buyukluk isiniyor...", "Aslan bir aciklama hazirliyor...", "Kader kramponlarini ayarliyor..."]
+        },
+        pl: {
+          badge: "AI gotowe na mundial", intro: "Wklej zwykly tekst. Otrzymaj przesadna pewnosc siebie. Zrob zrzut ekranu.", selectLabel: "Jezyk wyniku", templatesLabel: "Szablony", ordinaryText: "Zwykly tekst", placeholder: "Wpisz tutaj zwykly tekst...", translateButton: "Przetlumacz na Zlatana", challengeButton: "Wyzwanie", legendaryOutput: "Legendarny wynik", shareCard: "Karta do udostepnienia", copyButton: "Kopiuj", copiedButton: "Skopiowano", shareButton: "Udostepnij", imageButton: "Obraz", anotherButton: "Inna wersja", finePrint: "Tryb statyczny uzywa silnika humoru w przegladarce. Dla prawdziwego AI podlacz endpoint serverless.", noInput: "Najpierw wpisz zwykly tekst. Wielkosc potrzebuje materialu.", shareTagline: "Zwykly tekst wchodzi. Wielkosc wychodzi.", lionMode: "TRYB LWA", loading: ["Zlatan rozwaza twoja prosbe...", "Wielkosc sie rozgrzewa...", "Lew przygotowuje oswiadczenie...", "Przeznaczenie poprawia buty..."]
+        },
+        id: {
+          badge: "AI siap Piala Dunia", intro: "Tempel teks biasa. Dapatkan percaya diri luar biasa. Langsung screenshot.", selectLabel: "Bahasa keluaran", templatesLabel: "Template", ordinaryText: "Teks biasa", placeholder: "Masukkan teks biasa di sini...", translateButton: "Ubah ke Zlatan", challengeButton: "Tantangan", legendaryOutput: "Hasil legendaris", shareCard: "Kartu berbagi", copyButton: "Salin", copiedButton: "Disalin", shareButton: "Bagikan", imageButton: "Gambar", anotherButton: "Versi lain", finePrint: "Mode statis memakai mesin humor di browser. Untuk AI nyata, hubungkan endpoint serverless.", noInput: "Masukkan teks biasa dulu. Kehebatan butuh bahan baku.", shareTagline: "Teks biasa masuk. Kehebatan keluar.", lionMode: "MODE SINGA", loading: ["Zlatan mempertimbangkan permintaanmu...", "Kehebatan sedang pemanasan...", "Singa menyiapkan pernyataan...", "Takdir mengencangkan sepatu..."]
+        },
+        vi: {
+          badge: "AI san sang World Cup", intro: "Dan van ban binh thuong. Nhan su tu tin qua kho. Chup man hinh ngay.", selectLabel: "Ngon ngu dau ra", templatesLabel: "Mau", ordinaryText: "Van ban binh thuong", placeholder: "Nhap van ban binh thuong o day...", translateButton: "Chuyen thanh Zlatan", challengeButton: "Thu thach", legendaryOutput: "Ket qua huyen thoai", shareCard: "The chia se", copyButton: "Sao chep", copiedButton: "Da sao chep", shareButton: "Chia se", imageButton: "Hinh anh", anotherButton: "Ban khac", finePrint: "Che do tinh dung bo may hai huoc trong trinh duyet. Ket noi endpoint serverless de co AI that.", noInput: "Hay nhap van ban truoc. Su vi dai can nguyen lieu.", shareTagline: "Van ban thuong vao. Su vi dai di ra.", lionMode: "CHE DO SU TU", loading: ["Zlatan dang can nhac yeu cau...", "Su vi dai dang khoi dong...", "Su tu dang chuan bi tuyen bo...", "Dinh menh dang chinh giay..."]
+        },
+        ru: {
+          badge: "AI готов к чемпионату мира", intro: "Вставь обычный текст. Получи чрезмерную уверенность. Сразу делай скриншот.", selectLabel: "Язык вывода", templatesLabel: "Шаблоны", ordinaryText: "Обычный текст", placeholder: "Введите обычный текст здесь...", translateButton: "Перевести в стиль Zlatan", challengeButton: "Вызов", legendaryOutput: "Легендарный результат", shareCard: "Карточка для шеринга", copyButton: "Копировать", copiedButton: "Скопировано", shareButton: "Поделиться", imageButton: "Картинка", anotherButton: "Другая версия", finePrint: "Статический режим использует юмор-движок в браузере. Для настоящего AI подключите serverless endpoint.", noInput: "Сначала введите обычный текст. Величию нужен материал.", shareTagline: "Обычный текст входит. Величие выходит.", lionMode: "РЕЖИМ ЛЬВА", loading: ["Zlatan рассматривает запрос...", "Величие разминается...", "Лев готовит заявление...", "Судьба поправляет бутсы..."]
+        },
+        uk: {
+          badge: "AI готовий до чемпіонату світу", intro: "Встав звичайний текст. Отримай надмірну впевненість. Одразу роби скріншот.", selectLabel: "Мова результату", templatesLabel: "Шаблони", ordinaryText: "Звичайний текст", placeholder: "Введіть звичайний текст тут...", translateButton: "Перекласти у стиль Zlatan", challengeButton: "Виклик", legendaryOutput: "Легендарний результат", shareCard: "Картка для поширення", copyButton: "Копіювати", copiedButton: "Скопійовано", shareButton: "Поділитися", imageButton: "Зображення", anotherButton: "Інша версія", finePrint: "Статичний режим використовує гумор-движок у браузері. Для справжнього AI підключіть serverless endpoint.", noInput: "Спочатку введіть звичайний текст. Величі потрібен матеріал.", shareTagline: "Звичайний текст входить. Велич виходить.", lionMode: "РЕЖИМ ЛЕВА", loading: ["Zlatan розглядає запит...", "Велич розминається...", "Лев готує заяву...", "Доля поправляє бутси..."]
+        },
+        bn: {
+          badge: "বিশ্বকাপ-প্রস্তুত AI", intro: "সাধারণ লেখা দিন। অতিরিক্ত আত্মবিশ্বাস নিন। সঙ্গে সঙ্গে স্ক্রিনশট নিন।", selectLabel: "আউটপুট ভাষা", templatesLabel: "টেমপ্লেট", ordinaryText: "সাধারণ লেখা", placeholder: "এখানে সাধারণ লেখা লিখুন...", translateButton: "Zlatan স্টাইলে বদলান", challengeButton: "চ্যালেঞ্জ", legendaryOutput: "কিংবদন্তি আউটপুট", shareCard: "শেয়ার কার্ড", copyButton: "কপি", copiedButton: "কপি হয়েছে", shareButton: "শেয়ার", imageButton: "ছবি", anotherButton: "আরেক সংস্করণ", finePrint: "স্ট্যাটিক মোড ব্রাউজারের হাস্যরস ইঞ্জিন ব্যবহার করে। সত্যিকারের AI আউটপুটের জন্য serverless endpoint যুক্ত করুন।", noInput: "আগে সাধারণ লেখা লিখুন। মহত্ত্বের কাঁচামাল লাগে।", shareTagline: "সাধারণ লেখা ঢোকে। মহত্ত্ব বের হয়।", lionMode: "সিংহ মোড", loading: ["Zlatan আপনার অনুরোধ ভাবছে...", "মহত্ত্ব ওয়ার্ম আপ করছে...", "সিংহ বিবৃতি প্রস্তুত করছে...", "নিয়তি জুতো ঠিক করছে..."]
+        },
+        ur: {
+          badge: "ورلڈ کپ کے لیے تیار AI", intro: "عام متن چسپاں کریں۔ بے حد اعتماد پائیں۔ فورا اسکرین شاٹ لیں۔", selectLabel: "آؤٹ پٹ زبان", templatesLabel: "ٹیمپلیٹس", ordinaryText: "عام متن", placeholder: "عام متن یہاں لکھیں...", translateButton: "Zlatan انداز میں بدلیں", challengeButton: "چیلنج", legendaryOutput: "افسانوی نتیجہ", shareCard: "شیئر کارڈ", copyButton: "کاپی", copiedButton: "کاپی ہو گیا", shareButton: "شیئر", imageButton: "تصویر", anotherButton: "دوسرا ورژن", finePrint: "اسٹیٹک موڈ براؤزر میں مزاحیہ انجن استعمال کرتا ہے۔ حقیقی AI کے لیے serverless endpoint جوڑیں۔", noInput: "پہلے عام متن لکھیں۔ عظمت کو خام مال چاہیے۔", shareTagline: "عام متن اندر۔ عظمت باہر۔", lionMode: "شیر موڈ", loading: ["Zlatan آپ کی درخواست پر غور کر رہا ہے...", "عظمت وارم اپ کر رہی ہے...", "شیر بیان تیار کر رہا ہے...", "قسمت بوٹ درست کر رہی ہے..."]
+        },
+        th: {
+          badge: "AI พร้อมฟุตบอลโลก", intro: "วางข้อความธรรมดา รับความมั่นใจเกินจริง แล้วแคปหน้าจอทันที", selectLabel: "ภาษาผลลัพธ์", templatesLabel: "เทมเพลต", ordinaryText: "ข้อความธรรมดา", placeholder: "ใส่ข้อความธรรมดาที่นี่...", translateButton: "แปลงเป็นสไตล์ Zlatan", challengeButton: "ชาเลนจ์", legendaryOutput: "ผลลัพธ์ระดับตำนาน", shareCard: "การ์ดแชร์", copyButton: "คัดลอก", copiedButton: "คัดลอกแล้ว", shareButton: "แชร์", imageButton: "รูปภาพ", anotherButton: "อีกเวอร์ชัน", finePrint: "โหมดสแตติกใช้เครื่องมือมุกตลกในเบราว์เซอร์ หากต้องการ AI จริง ให้เชื่อมต่อ endpoint แบบ serverless", noInput: "ใส่ข้อความธรรมดาก่อน ความยิ่งใหญ่ต้องมีวัตถุดิบ", shareTagline: "ข้อความธรรมดาเข้าไป ความยิ่งใหญ่ออกมา", lionMode: "โหมดสิงโต", loading: ["Zlatan กำลังพิจารณาคำขอ...", "ความยิ่งใหญ่กำลังวอร์มอัพ...", "สิงโตกำลังเตรียมแถลงการณ์...", "โชคชะตากำลังปรับรองเท้า..."]
+        }
+      };
+
+      Object.entries(uiOverrides).forEach(([code, copy]) => {
+        Object.assign(localizedCopy[code], copy);
+      });
+
+      const localizedTemplates = {
+        en: templates,
+        es: [
+          ["Carta de renuncia", "Dile a tu jefe que la grandeza ha seguido adelante."],
+          ["Solicitud universitaria", "Convence a la universidad de que te necesita."],
+          ["Carta de presentacion", "Para que contratar a un candidato si puedes contratar una leyenda?"],
+          ["Perfil de citas", "El leon entra en la jungla."],
+          ["Anuncio de LinkedIn", "El ascenso solo alcanzo al destino."],
+          ["Trash talk fantasy", "Prepara a tus rivales para dano emocional."],
+          ["Discurso de padrino", "Convierte una boda en un evento legendario."],
+          ["Reunion con profesor", "Explica la grandeza de tu hijo."],
+          ["Solicitud de vacaciones", "Pide tiempo libre como un rey."],
+          ["Queja de cliente", "Reclama con confianza absoluta."]
+        ],
+        fr: [
+          ["Lettre de demission", "Dis a ton patron que la grandeur est passee a autre chose."],
+          ["Candidature universitaire", "Convaincs l'universite qu'elle a besoin de toi."],
+          ["Lettre de motivation", "Pourquoi embaucher un candidat quand on peut embaucher une legende ?"],
+          ["Profil de rencontre", "Le lion entre dans la jungle."],
+          ["Annonce LinkedIn", "La promotion a simplement rattrape le destin."],
+          ["Trash talk fantasy", "Prepare tes adversaires aux degats emotionnels."],
+          ["Discours de temoin", "Transforme un mariage en evenement legendaire."],
+          ["Reunion parent-prof", "Explique la grandeur de ton enfant."],
+          ["Demande de conges", "Demande du temps libre comme un roi."],
+          ["Reclamation client", "Reclame avec une confiance absolue."]
+        ],
+        de: [
+          ["Kundigungsschreiben", "Sag deinem Chef, dass die Grosse weitergezogen ist."],
+          ["Uni-Bewerbung", "Uberzeuge die Universitat, dass sie dich braucht."],
+          ["Anschreiben", "Warum einen Kandidaten einstellen, wenn man eine Legende haben kann?"],
+          ["Dating-Profil", "Der Lowe betritt den Dschungel."],
+          ["LinkedIn-Ankundigung", "Die Beforderung hat nur das Schicksal eingeholt."],
+          ["Fantasy-Trash-Talk", "Bereite Gegner auf emotionale Schaden vor."],
+          ["Trauzeugenrede", "Mach aus einer Hochzeit ein legendäres Ereignis."],
+          ["Eltern-Lehrer-Gesprach", "Erklare die Grosse deines Kindes."],
+          ["Urlaubsantrag", "Bitte wie ein Konig um freie Zeit."],
+          ["Kundenbeschwerde", "Beschwere dich mit absolutem Selbstvertrauen."]
+        ],
+        pt: [
+          ["Carta de demissao", "Diga ao chefe que a grandeza seguiu em frente."],
+          ["Candidatura universitaria", "Convença a universidade de que ela precisa de voce."],
+          ["Carta de apresentacao", "Por que contratar um candidato quando se pode contratar uma lenda?"],
+          ["Perfil de namoro", "O leao entra na selva."],
+          ["Anuncio no LinkedIn", "A promocao apenas alcancou o destino."],
+          ["Provocacao fantasy", "Prepare seus rivais para dano emocional."],
+          ["Discurso de padrinho", "Transforme um casamento em evento lendario."],
+          ["Reuniao escolar", "Explique a grandeza do seu filho."],
+          ["Pedido de ferias", "Peca folga como um rei."],
+          ["Reclamacao de cliente", "Reclame com confianca absoluta."]
+        ],
+        it: [
+          ["Lettera di dimissioni", "Di al capo che la grandezza e andata avanti."],
+          ["Domanda universitaria", "Convince l'universita che ha bisogno di te."],
+          ["Lettera di presentazione", "Perche assumere un candidato quando puoi assumere una leggenda?"],
+          ["Profilo dating", "Il leone entra nella giungla."],
+          ["Annuncio LinkedIn", "La promozione ha solo raggiunto il destino."],
+          ["Trash talk fantasy", "Prepara gli avversari al danno emotivo."],
+          ["Discorso da testimone", "Trasforma un matrimonio in un evento leggendario."],
+          ["Colloquio scuola-famiglia", "Spiega la grandezza di tuo figlio."],
+          ["Richiesta ferie", "Chiedi tempo libero come un re."],
+          ["Reclamo cliente", "Reclama con fiducia assoluta."]
+        ],
+        ja: [
+          ["退職届", "偉大さが次へ進んだと上司に伝える。"],
+          ["大学出願", "大学に、あなたが必要だと納得させる。"],
+          ["カバーレター", "候補者ではなく伝説を採用させる。"],
+          [" dating プロフィール", "ライオンがジャングルに入る。"],
+          ["LinkedIn発表", "昇進が運命に追いついただけ。"],
+          ["ファンタジー煽り", "相手に精神的ダメージを準備させる。"],
+          ["ベストマンスピーチ", "結婚式のスピーチを伝説にする。"],
+          ["保護者面談", "子どもの偉大さを説明する。"],
+          ["休暇申請", "王のように休みを求める。"],
+          ["顧客クレーム", "絶対的自信で苦情を伝える。"]
+        ],
+        ko: [
+          ["퇴사 편지", "위대함이 떠났다고 상사에게 말하기."],
+          ["대학 지원서", "대학이 당신을 필요로 한다고 설득하기."],
+          ["커버레터", "후보자가 아니라 전설을 채용하게 하기."],
+          ["데이트 프로필", "사자가 정글에 들어간다."],
+          ["LinkedIn 발표", "승진이 운명을 따라잡았을 뿐."],
+          ["판타지 도발", "상대의 멘탈 피해를 준비시키기."],
+          ["베스트맨 연설", "결혼식 연설을 전설로 만들기."],
+          ["학부모 상담", "자녀의 위대함을 설명하기."],
+          ["휴가 요청", "왕처럼 휴가를 요청하기."],
+          ["고객 불만", "절대적 자신감으로 항의하기."]
+        ],
+        "zh-CN": [
+          ["辞职信", "告诉老板，伟大已经继续前进。"],
+          ["大学申请", "说服大学他们需要你。"],
+          ["求职信", "为什么雇候选人，而不是雇传奇？"],
+          ["约会资料", "雄狮进入丛林。"],
+          ["LinkedIn 公告", "晋升只是追上了命运。"],
+          ["梦幻足球垃圾话", "让对手准备承受情绪伤害。"],
+          ["伴郎致辞", "把婚礼致辞变成传奇事件。"],
+          ["家长会", "解释你孩子的伟大。"],
+          ["休假申请", "像国王一样请求休假。"],
+          ["客户投诉", "用绝对自信投诉。"]
+        ],
+        "zh-TW": [
+          ["辭職信", "告訴老闆，偉大已經繼續前進。"],
+          ["大學申請", "說服大學他們需要你。"],
+          ["求職信", "為什麼雇候選人，而不是雇傳奇？"],
+          ["約會資料", "雄獅進入叢林。"],
+          ["LinkedIn 公告", "升遷只是追上了命運。"],
+          ["夢幻足球垃圾話", "讓對手準備承受情緒傷害。"],
+          ["伴郎致詞", "把婚禮致詞變成傳奇事件。"],
+          ["親師會", "解釋你孩子的偉大。"],
+          ["休假申請", "像國王一樣請假。"],
+          ["客戶投訴", "用絕對自信投訴。"]
+        ],
+        hi: [
+          ["इस्तीफा पत्र", "बॉस को बताएं कि महानता आगे बढ़ चुकी है।"],
+          ["कॉलेज आवेदन", "विश्वविद्यालय को समझाएं कि उसे आपकी जरूरत है।"],
+          ["कवर लेटर", "उम्मीदवार क्यों, जब किंवदंती मिल सकती है?"],
+          ["डेटिंग प्रोफाइल", "शेर जंगल में प्रवेश करता है।"],
+          ["LinkedIn घोषणा", "प्रमोशन ने बस किस्मत को पकड़ लिया।"],
+          ["फैंटेसी फुटबॉल तंज", "विरोधियों को भावनात्मक नुकसान के लिए तैयार करें।"],
+          ["बेस्ट मैन भाषण", "शादी के भाषण को दिग्गज घटना बनाएं।"],
+          ["अभिभावक-शिक्षक बैठक", "अपने बच्चे की महानता समझाएं।"],
+          ["छुट्टी अनुरोध", "राजा की तरह छुट्टी मांगें।"],
+          ["ग्राहक शिकायत", "पूर्ण आत्मविश्वास से शिकायत करें।"]
+        ],
+        ar: [
+          ["رسالة استقالة", "أخبر مديرك أن العظمة انتقلت إلى المرحلة التالية."],
+          ["طلب جامعي", "أقنع الجامعة أنها تحتاج إليك."],
+          ["خطاب تقديم", "لماذا يوظفون مرشحا وهم يستطيعون توظيف أسطورة؟"],
+          ["ملف مواعدة", "الأسد يدخل الغابة."],
+          ["إعلان LinkedIn", "الترقية لحقت بالقدر فقط."],
+          ["تحدي فانتازي", "حضّر خصومك للضرر العاطفي."],
+          ["خطاب الإشبين", "حوّل خطاب الزفاف إلى حدث أسطوري."],
+          ["اجتماع ولي الأمر والمعلم", "اشرح عظمة طفلك."],
+          ["طلب إجازة", "اطلب وقتا مستقطعا مثل ملك."],
+          ["شكوى عميل", "اشتكي بثقة مطلقة."]
+        ]
+      };
+
+      Object.assign(localizedTemplates, {
+        nl: [["Ontslagbrief", "Vertel je baas dat grootheid verder is gegaan."], ["Universiteitsaanvraag", "Overtuig de universiteit dat ze jou nodig heeft."], ["Sollicitatiebrief", "Waarom een kandidaat aannemen als je een legende kunt aannemen?"], ["Datingprofiel", "De leeuw betreedt de jungle."], ["LinkedIn-aankondiging", "De promotie haalde alleen het lot in."], ["Fantasy trash talk", "Bereid tegenstanders voor op emotionele schade."], ["Bestman-speech", "Maak een huwelijkstoespraak legendarisch."], ["Oudergesprek", "Leg de grootheid van je kind uit."], ["Vakantieverzoek", "Vraag vrij als een koning."], ["Klantenklacht", "Klaag met absoluut zelfvertrouwen."]],
+        sv: [["Uppsagningsbrev", "Beratta for chefen att storheten har gatt vidare."], ["Universitetsansokan", "Overtyga universitetet om att de behover dig."], ["Personligt brev", "Varfor anstalla en kandidat nar man kan anstalla en legend?"], ["Dejtingprofil", "Lejonet gar in i djungeln."], ["LinkedIn-meddelande", "Befordran hann bara ikapp odet."], ["Fantasy-trash talk", "Forbered motstandarna pa kanslomassig skada."], ["Best man-tal", "Gor ett brollopstal legendariskt."], ["Foraldramote", "Forklara ditt barns storhet."], ["Semesteransokan", "Be om ledighet som en kung."], ["Kundklagomal", "Klaga med absolut sjalvfortroende."]],
+        no: [["Oppsigelsesbrev", "Fortell sjefen at storheten har gatt videre."], ["Universitetssoknad", "Overbevis universitetet om at de trenger deg."], ["Soknadsbrev", "Hvorfor ansette en kandidat nar man kan ansette en legende?"], ["Datingprofil", "Loven gar inn i jungelen."], ["LinkedIn-kunngjoring", "Forfremmelsen tok bare igjen skjebnen."], ["Fantasy-trash talk", "Forbered motstanderne pa emosjonell skade."], ["Forlovertale", "Gjor en bryllupstale legendarisk."], ["Foreldremote", "Forklar barnets storhet."], ["Ferieforesporsel", "Be om fri som en konge."], ["Kundeklage", "Klag med absolutt selvtillit."]],
+        da: [["Opsigelsesbrev", "Fortæl chefen at storheden er gaet videre."], ["Universitetsansogning", "Overbevis universitetet om at de har brug for dig."], ["Ansoegning", "Hvorfor ansaette en kandidat, nar man kan ansaette en legende?"], ["Datingprofil", "Loven gar ind i junglen."], ["LinkedIn-meddelelse", "Forfremmelsen indhentede blot skaebnen."], ["Fantasy-trash talk", "Forbered modstanderne pa folelsesmaessig skade."], ["Forlovertale", "Gor en bryllupstale legendarisk."], ["Foraeldremode", "Forklar dit barns storhed."], ["Ferieanmodning", "Bed om fri som en konge."], ["Kundeklage", "Klag med absolut selvtillid."]],
+        tr: [["Istifa mektubu", "Patronuna buyuklugun yoluna devam ettigini soyle."], ["Universite basvurusu", "Universiteyi sana ihtiyaci olduguna ikna et."], ["On yazi", "Aday yerine efsane ise almak varken neden aday?"], ["Flort profili", "Aslan ormana girer."], ["LinkedIn duyurusu", "Terfi sadece kaderi yakaladi."], ["Fantasy atismasi", "Rakiplerini duygusal hasara hazirla."], ["Sagdoc konusmasi", "Dugun konusmasini efsaneye cevir."], ["Veli-ogretmen gorusmesi", "Cocugunun buyuklugunu anlat."], ["Tatil talebi", "Bir kral gibi izin iste."], ["Musteri sikayeti", "Mutlak ozguvenle sikayet et."]],
+        pl: [["List rezygnacyjny", "Powiedz szefowi, ze wielkosc poszla dalej."], ["Podanie na studia", "Przekonaj uczelnie, ze cie potrzebuje."], ["List motywacyjny", "Po co zatrudniac kandydata, skoro mozna legende?"], ["Profil randkowy", "Lew wchodzi do dzungli."], ["Ogloszenie LinkedIn", "Awans dogonil tylko przeznaczenie."], ["Fantasy trash talk", "Przygotuj rywali na szkody emocjonalne."], ["Przemowa swiadka", "Zmien mowe weselna w legende."], ["Wywiadowka", "Wyjasnij wielkosc swojego dziecka."], ["Prosba o urlop", "Popros o wolne jak krol."], ["Skarga klienta", "Narzekaj z absolutna pewnoscia siebie."]],
+        id: [["Surat resign", "Beri tahu bos bahwa kehebatan telah melangkah maju."], ["Aplikasi kampus", "Yakinkan universitas bahwa mereka membutuhkanmu."], ["Surat lamaran", "Mengapa merekrut kandidat jika bisa merekrut legenda?"], ["Profil kencan", "Singa memasuki hutan."], ["Pengumuman LinkedIn", "Promosi hanya mengejar takdir."], ["Trash talk fantasy", "Siapkan lawan untuk kerusakan emosional."], ["Pidato pendamping pria", "Ubah pidato pernikahan menjadi legenda."], ["Konferensi orang tua-guru", "Jelaskan kehebatan anakmu."], ["Permintaan liburan", "Minta cuti seperti raja."], ["Keluhan pelanggan", "Mengeluh dengan percaya diri mutlak."]],
+        vi: [["Don nghi viec", "Noi voi sep rang su vi dai da buoc tiep."], ["Ho so dai hoc", "Thuyet phuc truong dai hoc rang ho can ban."], ["Thu xin viec", "Tai sao tuyen ung vien khi co the tuyen huyen thoai?"], ["Ho so hen ho", "Su tu buoc vao rung."], ["Thong bao LinkedIn", "Thang chuc chi kip bat dinh menh."], ["Ca khia fantasy", "Chuan bi doi thu cho ton thuong cam xuc."], ["Bai phat bieu phu re", "Bien bai phat bieu cuoi thanh huyen thoai."], ["Hop phu huynh", "Giai thich su vi dai cua con ban."], ["Xin nghi phep", "Xin nghi nhu mot vi vua."], ["Khieu nai khach hang", "Khieu nai voi su tu tin tuyet doi."]],
+        ru: [["Заявление об увольнении", "Скажи начальнику, что величие пошло дальше."], ["Заявка в университет", "Убеди университет, что ему нужен именно ты."], ["Сопроводительное письмо", "Зачем нанимать кандидата, если можно нанять легенду?"], ["Профиль знакомств", "Лев входит в джунгли."], ["Пост LinkedIn", "Повышение просто догнало судьбу."], ["Фэнтези-трэшток", "Подготовь соперников к эмоциональному урону."], ["Речь шафера", "Преврати свадебную речь в легенду."], ["Встреча с учителем", "Объясни величие своего ребенка."], ["Запрос отпуска", "Проси выходные как король."], ["Жалоба клиента", "Жалуйся с абсолютной уверенностью."]],
+        uk: [["Заява про звільнення", "Скажи керівнику, що велич пішла далі."], ["Заявка до університету", "Переконай університет, що йому потрібен саме ти."], ["Супровідний лист", "Навіщо наймати кандидата, якщо можна найняти легенду?"], ["Профіль знайомств", "Лев входить у джунглі."], ["Оголошення LinkedIn", "Підвищення просто наздогнало долю."], ["Фентезі-трешток", "Підготуй суперників до емоційної шкоди."], ["Промова шафера", "Перетвори весільну промову на легенду."], ["Зустріч з учителем", "Поясни велич своєї дитини."], ["Запит відпустки", "Проси вихідні як король."], ["Скарга клієнта", "Скаржся з абсолютною впевненістю."]],
+        bn: [["পদত্যাগপত্র", "বসকে বলুন মহত্ত্ব এগিয়ে গেছে।"], ["কলেজ আবেদন", "বিশ্ববিদ্যালয়কে বোঝান যে তাদের আপনাকে দরকার।"], ["কভার লেটার", "প্রার্থী কেন, যখন কিংবদন্তি নেওয়া যায়?"], ["ডেটিং প্রোফাইল", "সিংহ জঙ্গলে প্রবেশ করে।"], ["LinkedIn ঘোষণা", "প্রমোশন শুধু নিয়তিকে ধরে ফেলেছে।"], ["ফ্যান্টাসি খোঁচা", "প্রতিদ্বন্দ্বীদের মানসিক ক্ষতির জন্য প্রস্তুত করুন।"], ["বেস্ট ম্যান ভাষণ", "বিয়ের ভাষণকে কিংবদন্তি বানান।"], ["অভিভাবক-শিক্ষক সভা", "আপনার সন্তানের মহত্ত্ব ব্যাখ্যা করুন।"], ["ছুটির আবেদন", "রাজার মতো ছুটি চান।"], ["গ্রাহক অভিযোগ", "পূর্ণ আত্মবিশ্বাসে অভিযোগ করুন।"]],
+        ur: [["استعفیٰ خط", "باس کو بتائیں کہ عظمت آگے بڑھ چکی ہے۔"], ["کالج درخواست", "یونیورسٹی کو قائل کریں کہ اسے آپ کی ضرورت ہے۔"], ["کور لیٹر", "امیدوار کیوں، جب لیجنڈ مل سکتا ہے؟"], ["ڈیٹنگ پروفائل", "شیر جنگل میں داخل ہوتا ہے۔"], ["LinkedIn اعلان", "ترقی نے بس قسمت کو پکڑ لیا۔"], ["فینٹسی چھیڑ چھاڑ", "مخالفین کو جذباتی نقصان کے لیے تیار کریں۔"], ["بیسٹ مین تقریر", "شادی کی تقریر کو افسانہ بنائیں۔"], ["والدین-استاد ملاقات", "اپنے بچے کی عظمت بیان کریں۔"], ["چھٹی کی درخواست", "بادشاہ کی طرح چھٹی مانگیں۔"], ["کسٹمر شکایت", "مکمل اعتماد سے شکایت کریں۔"]],
+        th: [["จดหมายลาออก", "บอกหัวหน้าว่าความยิ่งใหญ่เดินหน้าต่อแล้ว"], ["ใบสมัครมหาวิทยาลัย", "โน้มน้าวมหาวิทยาลัยว่าพวกเขาต้องการคุณ"], ["จดหมายสมัครงาน", "ทำไมต้องจ้างผู้สมัคร เมื่อจ้างตำนานได้"], ["โปรไฟล์เดต", "สิงโตเข้าสู่ป่า"], ["ประกาศ LinkedIn", "การเลื่อนตำแหน่งแค่ตามทันโชคชะตา"], ["แซวแฟนตาซีฟุตบอล", "เตรียมคู่แข่งให้รับความเสียหายทางใจ"], ["สุนทรพจน์เพื่อนเจ้าบ่าว", "เปลี่ยนคำพูดงานแต่งให้เป็นตำนาน"], ["ประชุมผู้ปกครองครู", "อธิบายความยิ่งใหญ่ของลูกคุณ"], ["ขอลาพักร้อน", "ขอวันหยุดเหมือนราชา"], ["ร้องเรียนลูกค้า", "ร้องเรียนด้วยความมั่นใจเต็มร้อย"]]
+      });
+
+      function makeRomance(languageName, worldCupMode, emptyOutput, lead, tail, worldCup) {
+        return makeCompact(languageName, worldCupMode, emptyOutput, lead, tail, worldCup);
+      }
+
+      function makeGermanic(languageName, worldCupMode, emptyOutput, lead, tail, worldCup) {
+        return makeCompact(languageName, worldCupMode, emptyOutput, lead, tail, worldCup);
+      }
+
+      function makeIndic(languageName, worldCupMode, emptyOutput, lead, tail, worldCup) {
+        return makeCompact(languageName, worldCupMode, emptyOutput, lead, tail, worldCup);
+      }
+
+      function makeCjk(languageName, worldCupMode, emptyOutput, lead, tail, worldCup) {
+        return makeCompact(languageName, worldCupMode, emptyOutput, lead, tail, worldCup);
+      }
+
+      function makeRtl(languageName, worldCupMode, emptyOutput, lead, tail, worldCup) {
+        return { ...makeCompact(languageName, worldCupMode, emptyOutput, lead, tail, worldCup), dir: "rtl" };
+      }
+
+      function makeCompact(languageName, worldCupMode, emptyOutput, lead, tail, worldCup) {
+        return {
+          ...localizedCopy.en,
+          meta: `${languageName} Zlatanator`,
+          badge: "AI",
+          intro: `${languageName}: ordinary text becomes legendary confidence.`,
+          selectLabel: "Language",
+          worldCupMode,
+          templatesLabel: "Templates",
+          ordinaryText: "Text",
+          placeholder: "Enter text here...",
+          translateButton: "Zlatanator",
+          challengeButton: "Challenge",
+          legendaryOutput: "Legendary output",
+          shareCard: "Share card",
+          emptyOutput,
+          copyButton: "Copy",
+          copiedButton: "Copied",
+          shareButton: "Share",
+          imageButton: "Image",
+          anotherButton: "Again",
+          finePrint: `${languageName}: static mode uses a browser humor engine. Connect a serverless endpoint for real AI output.`,
+          noInput: `${languageName}: enter text first.`,
+          shareTagline: localizedCopy.en.shareTagline,
+          lionMode: localizedCopy.en.lionMode,
+          loading: localizedCopy.en.loading,
+          fallback: {
+            lead,
+            tail,
+            endings: [
+              tail,
+              tail,
+              tail,
+              tail
+            ],
+            worldCup: ` ${worldCup}`
+          },
+          challenges: localizedCopy.en.challenges
+        };
+      }
+
+      function currentCopy() {
+        return localizedCopy[$("language").value] || localizedCopy.en;
+      }
+
+      function applyLanguage() {
+        const copy = currentCopy();
+        document.documentElement.lang = $("language").value;
+        document.documentElement.dir = copy.dir || "ltr";
+        document.title = "Zlatanator";
+        document.querySelector('meta[name="description"]').setAttribute("content", copy.meta);
+        $("language").setAttribute("aria-label", copy.selectLabel);
+        input.setAttribute("placeholder", copy.placeholder);
+        document.querySelectorAll("[data-i18n]").forEach((node) => {
+          const key = node.getAttribute("data-i18n");
+          if (copy[key]) {
+            node.textContent = copy[key];
+          }
+        });
+        renderLocalizedTemplates();
+        renderLocalizedFormats();
+        renderOutput();
+        setStatus("");
+      }
+
+      function renderLocalizedTemplates() {
+        const copy = localizedTemplates[$("language").value] || templates;
+        $("templates").innerHTML = copy
+          .map(([title, description, starter], index) => `
+              <button class="template-card" type="button" data-template-localized="${index}">
+                <strong>${title}</strong>
+                <span>${description}</span>
+              </button>`)
+          .join("");
+        document.querySelectorAll("[data-template-localized]").forEach((button) => {
+          button.addEventListener("click", () => {
+            const item = copy[Number(button.dataset.templateLocalized)];
+            input.value = item[2] || item[1];
+            input.dataset.templateIndex = button.dataset.templateLocalized;
+            state.output = "";
+            renderOutput();
+            updateCounter();
+          });
+        });
+      }
+
+      function renderLocalizedFormats() {
+        const labels = currentCopy().formats;
+        $("formats").innerHTML = Object.entries(formats)
+          .map(([key], index) => `
+              <button class="format ${key === state.selectedFormat ? "active" : ""}" type="button" data-format="${key}">
+                ${labels[index]}
+              </button>`)
+          .join("");
+        document.querySelectorAll("[data-format]").forEach((button) => {
+          button.addEventListener("click", () => {
+            state.selectedFormat = button.dataset.format;
+            renderLocalizedFormats();
+          });
+        });
+      }
+
+      function translate(variationSeed = "") {
+        const text = input.value.trim();
+
+        if (!text) {
+          setStatus(currentCopy().noInput, true);
+          return;
+        }
+
+        setButtons(false);
+        const loading = currentCopy().loading;
+        setStatus(loading[Math.floor(Math.random() * loading.length)]);
+
+        const finish = (value) => {
+          state.output = value;
+          renderOutput();
+          setStatus("");
+          setButtons(true);
+        };
+
+        if (CONFIG.translateApiEndpoint) {
+          fetch(CONFIG.translateApiEndpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              text,
+              language: $("language").value,
+              worldCupMode: state.worldCupMode,
+              variationSeed
+            })
+          })
+            .then((response) => response.ok ? response.json() : Promise.reject())
+            .then((payload) => finish(payload.output))
+            .catch(() => finish(localZlatanate(text, $("language").value, variationSeed)));
+          return;
+        }
+
+        window.setTimeout(() => finish(localZlatanate(text, $("language").value, variationSeed)), 420);
+      }
+
+      function useChallenge() {
+        const items = currentCopy().challenges || challenges;
+        input.value = items[Math.floor(Math.random() * items.length)];
+        delete input.dataset.templateIndex;
+        state.output = "";
+        renderOutput();
+        updateCounter();
+        setStatus("");
+      }
+
+      function localZlatanate(text, language, variationSeed) {
+        const clean = text.replace(/\s+/g, " ").slice(0, 320);
+        const copy = localizedCopy[language] || localizedCopy.en;
+        const fallback = copy.fallback;
+        const endings = fallback.endings;
+        const index = Math.abs(hash(clean + language + variationSeed)) % endings.length;
+        const worldCup = state.worldCupMode ? fallback.worldCup : "";
+
+        return `${fallback.lead} "${clean}" ${fallback.tail} ${endings[index]}${worldCup}`;
+      }
+
+      function renderOutput() {
+        const copy = currentCopy();
+        if (!state.output) {
+          output.textContent = copy.emptyOutput;
+          output.classList.add("empty");
+        } else {
+          output.textContent = state.output;
+          output.classList.remove("empty");
+        }
+
+        setButtons(true);
+      }
+
+      function copyOutput() {
+        if (!state.output) return;
+        navigator.clipboard.writeText(state.output).then(() => {
+          const label = $("copy").querySelector("[data-i18n]");
+          label.textContent = currentCopy().copiedButton;
+          setTimeout(() => {
+            label.textContent = currentCopy().copyButton;
+          }, 1400);
+        });
+      }
+
+      function createShareCard(text, format) {
+        const copy = currentCopy();
+        const [, width, height] = formats[format];
+        const canvas = document.createElement("canvas");
+        const scale = window.devicePixelRatio || 1;
+        canvas.width = width * scale;
+        canvas.height = height * scale;
+        const context = canvas.getContext("2d");
+        context.scale(scale, scale);
+
+        context.fillStyle = "#090909";
+        context.fillRect(0, 0, width, height);
+        const gradient = context.createLinearGradient(0, 0, width, height);
+        gradient.addColorStop(0, "rgba(232,189,74,0.24)");
+        gradient.addColorStop(0.58, "rgba(23,77,61,0.24)");
+        gradient.addColorStop(1, "rgba(255,255,255,0.04)");
+        context.fillStyle = gradient;
+        context.fillRect(0, 0, width, height);
+
+        const margin = Math.round(width * 0.09);
+        const fontSize = Math.max(46, Math.round(width / 19));
+        const lineHeight = Math.round(fontSize * 1.22);
+        context.fillStyle = "#e8bd4a";
+        context.font = `900 ${Math.round(fontSize * 0.76)}px Arial`;
+        context.fillText("ZLATANATOR", margin, margin + 28);
+
+        context.fillStyle = "#fff8e7";
+        context.font = `900 ${fontSize}px Arial`;
+        const lines = wrapText(context, text, width - margin * 2).slice(
+          0,
+          Math.floor((height * 0.58) / lineHeight)
+        );
+        let y = Math.round(height * 0.5 - (lines.length * lineHeight) / 2);
+        lines.forEach((line) => {
+          context.fillText(line, margin, y);
+          y += lineHeight;
+        });
+
+        context.strokeStyle = "rgba(232,189,74,0.55)";
+        context.lineWidth = 4;
+        context.strokeRect(margin, margin + 70, width - margin * 2, height - margin * 2 - 120);
+
+        context.fillStyle = "#e8bd4a";
+        context.font = `900 ${Math.round(fontSize * 0.95)}px Arial`;
+        context.fillText(copy.lionMode, margin, height - margin);
+        context.fillStyle = "#fff8e7";
+        context.font = `700 ${Math.round(fontSize * 0.42)}px Arial`;
+        context.fillText(copy.shareTagline, margin, height - margin + 46);
+        return canvas.toDataURL("image/png");
+      }
+
+      $("language").addEventListener("change", () => {
+        const templateIndex = input.dataset.templateIndex;
+        applyLanguage();
+        if (templateIndex) {
+          const copy = localizedTemplates[$("language").value] || templates;
+          const item = copy[Number(templateIndex)];
+          input.value = item[2] || item[1];
+          updateCounter();
+        }
+        state.output = "";
+        renderOutput();
+      });
+
+      input.addEventListener("input", () => {
+        delete input.dataset.templateIndex;
+      });
+
+      applyLanguage();
+    </script>
+  </body>
+</html>
